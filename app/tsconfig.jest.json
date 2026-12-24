@@ -1,10 +1,12 @@
 {
   "extends": "./tsconfig.json",
   "compilerOptions": {
-    // node16 honors package exports, the only place RN 0.88 ships its types.
-    "module": "node16",
-    "moduleResolution": "node16",
-    "types": ["jest", "node"]
+    // Transpile-only (isolatedModules): ts-jest compiles each file on its own
+    // and checks no types; `npm run typecheck` checks them once, tests
+    // included (tsconfig.test.json), instead of again in every jest worker.
+    "isolatedModules": true,
+    "module": "commonjs",
+    "rootDir": "."
   },
   "exclude": []
 }
