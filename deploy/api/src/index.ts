@@ -1,6 +1,6 @@
 import { Container, getContainer } from "@cloudflare/containers";
 
-import { drainInBatches } from "./background-drain";
+import { cronMustWake, drainInBatches } from "./background-drain";
 import { corsPreflightResponse, isCorsPreflight } from "./cors-preflight";
 import { existingAccountEmail, verificationCodeEmail } from "./verification-email";
 import {
@@ -972,6 +972,21 @@ export default {
   },
 
   async scheduled(event: ScheduledController, env: RuntimeEnv): Promise<void> {
+    if (!cronMustWake(event.scheduledTime)) {
+      // Reads the Durable Object's stored state; does not start the container.
+      const { status } = await getContainer(env.API_CONTAINER).getState();
+      if (status !== "running" && status !== "healthy") {
+        console.log({
+          event: "background_drain",
+          trigger: "cron",
+          cron: event.cron,
+          scheduled_time: event.scheduledTime,
+          outcome: "skipped_idle",
+          container_status: status,
+        });
+        return;
+      }
+    }
     const [backlog, deletions] = await Promise.all([
       timed(() => drainBackendBacklog(env)),
       timed(() => drainObjectDeletionsFully(env)),

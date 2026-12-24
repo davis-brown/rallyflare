@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { drainInBatches } from "./background-drain";
+import { cronMustWake, drainInBatches } from "./background-drain";
 
 describe("drainInBatches", () => {
   it("reports the empty claim pass without processed items", async () => {
@@ -29,5 +29,26 @@ describe("drainInBatches", () => {
       claimPasses: 2,
       saturated: true,
     });
+  });
+});
+
+describe("cronMustWake", () => {
+  const at = (iso: string) => Date.parse(iso);
+
+  it("wakes through the streak-nudge window in every timezone", () => {
+    expect(cronMustWake(at("2026-12-24T03:00:00Z"))).toBe(true); // Thu, UTC+14 evening
+    expect(cronMustWake(at("2026-12-26T23:00:00Z"))).toBe(true); // Sat
+    expect(cronMustWake(at("2026-12-27T08:00:00Z"))).toBe(true); // Sun, UTC-12 Sat evening
+  });
+
+  it("wakes once a day outside the window", () => {
+    expect(cronMustWake(at("2026-12-22T09:00:00Z"))).toBe(true); // Tue
+    expect(cronMustWake(at("2026-12-27T09:00:00Z"))).toBe(true); // Sun
+  });
+
+  it("lets other ticks skip a sleeping container", () => {
+    expect(cronMustWake(at("2026-12-22T10:00:00Z"))).toBe(false); // Tue
+    expect(cronMustWake(at("2026-12-23T23:00:00Z"))).toBe(false); // Wed
+    expect(cronMustWake(at("2026-12-27T10:00:00Z"))).toBe(false); // Sun
   });
 });
