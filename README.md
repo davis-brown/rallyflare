@@ -295,7 +295,10 @@ regenerate `deploy/api/worker-configuration.d.ts` with `npm run types`.
 `INTERNAL_TASK_SECRET` is passed to the Go container by the API Worker. It
 protects cron, verification-email, and status-aware media cleanup calls; these
 internal routes are not exposed by the public Worker. The hourly cron drains
-OSM/enrichment work and physically removes revoked R2 objects.
+OSM/enrichment work and physically removes revoked R2 objects. A tick finds a
+sleeping container idle and skips it, except during the Thursday-Saturday
+streak-nudge window and once a day (`cronMustWake` in
+`deploy/api/src/background-drain.ts`).
 
 Then, from the repo root:
 
