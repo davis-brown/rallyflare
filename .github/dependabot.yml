@@ -1,11 +1,14 @@
 version: 2
+# Monthly, not weekly: each version-update PR costs a full CI run, and these
+# are routine bumps. Security updates are not on this schedule; Dependabot
+# opens those as soon as an advisory lands.
 updates:
   # Go modules and the server's base images: version updates, so a pinned
   # toolchain can't drift past end of support unnoticed again.
   - package-ecosystem: gomod
     directory: /server
     schedule:
-      interval: weekly
+      interval: monthly
     groups:
       go-modules:
         patterns: ["*"]
@@ -13,12 +16,15 @@ updates:
   - package-ecosystem: docker
     directory: /server
     schedule:
-      interval: weekly
+      interval: monthly
+    groups:
+      docker-images:
+        patterns: ["*"]
 
   - package-ecosystem: github-actions
     directory: /
     schedule:
-      interval: weekly
+      interval: monthly
     groups:
       actions:
         patterns: ["*"]
@@ -28,7 +34,7 @@ updates:
   - package-ecosystem: npm
     directory: /deploy/api
     schedule:
-      interval: weekly
+      interval: monthly
     groups:
       api-worker:
         patterns: ["*"]
